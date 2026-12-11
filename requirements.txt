@@ -1,0 +1,5 @@
+langchain-core>=1.0
+langchain-text-splitters>=1.0
+langchain-ollama>=1.0
+pypdf>=5.0
+streamlit>=1.40
