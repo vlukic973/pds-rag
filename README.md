@@ -4,7 +4,7 @@ Ask plain-English questions about a financial **Product Disclosure Statement (PD
 
 The demo document is the 56-page PDS for the **Westpac NZD Subordinated Notes** (2016), a complex regulated financial product. That makes it a good test of whether a retrieval system stays faithful to the source.
 
-> **Status: v0.1-baseline.** A working, deliberately simple pipeline. It is the baseline that later versions (evaluation set, audit log, retrieval experiments) will be measured against.
+> **Status: v0.3-eval.** The v0.2-audit pipeline plus a 20-question evaluation set and a scoring script, so every later change can be measured against the baseline. Next: retrieval experiments.
 
 ![Screenshot of the app](docs/screenshot.png)
 <!-- TODO: add docs/screenshot.png -->
@@ -16,6 +16,8 @@ The demo document is the 56-page PDS for the **Westpac NZD Subordinated Notes** 
 - Asks a local LLM to answer **only** from those passages, citing pages like `[p. 12]`.
 - Shows the retrieved passages beside every answer, so a reader can check the claim against the source.
 - Is instructed to reply "I don't know. The document does not cover this." when the passages don't contain the answer, and not to give personal financial advice.
+- Checks that every page the answer cites was actually retrieved, and warns when it wasn't.
+- Writes a hash-chained audit record for every question, including failures.
 
 ## Architecture
 
@@ -85,6 +87,40 @@ streamlit run app.py
 
 Then open http://localhost:8501.
 
+**Audit log**
+
+```bash
+python audit.py verify     # recompute the hash chain; exit code 1 if anything was changed
+python audit.py tail       # show the last 5 records
+python audit.py head       # print the latest hash (to anchor it somewhere else)
+```
+
+The app also has a **Verify audit log** button in the sidebar.
+
+**Evaluation**
+
+```bash
+python eval.py --retrieval-only   # retrieval hit rate only, no LLM (seconds)
+python eval.py                    # full run: correctness, citations, refusals
+```
+
+Scores 20 questions in [eval/questions.jsonl](eval/questions.jsonl) (16 answerable, 4 the document can't answer) on retrieval hit rate@k, answer correctness (key facts present), citation accuracy and refusal accuracy. Results are saved to `eval/results/` and each run is recorded in the audit log. How the questions were made and checked: [eval/README.md](eval/README.md).
+
+**Parameter sweep**
+
+```bash
+python sweep.py                   # retrieval-only sweep of k, chunking, embedding model (minutes)
+python sweep.py --stage full      # full LLM runs for the baseline and the best settings
+```
+
+Changes one setting at a time from the baseline, as listed in [eval/sweep.json](eval/sweep.json), testing retrieval first because it is fast, and comparing each run with the baseline question by question. See [eval/README.md](eval/README.md#parameter-sweep).
+
+**Tests** (no Ollama needed; they use a fake model and retriever)
+
+```bash
+python -m unittest -v
+```
+
 The first run embeds the whole PDF (a minute or two on a laptop CPU) and saves the index to `index/`. The first question after that can also take a while, because Ollama loads `llama3.2` into memory. Later questions are faster.
 
 Example questions:
@@ -104,30 +140,32 @@ This project treats a financial document assistant as something that has to be t
 - **Refuses when the answer isn't there.** The prompt tells the model to say "I don't know" instead of guessing or falling back on outside knowledge.
 - **No financial advice.** The prompt limits the model to describing what the document says, and the UI states that the demo is not financial advice.
 - **Reproducible settings.** Temperature 0, pinned model names and a versioned prompt (`PROMPT_VERSION`) shown in the UI, so a result can be traced back to the configuration that produced it.
+- **Citation check.** Cited pages are compared with the retrieved pages. Answers citing a page that wasn't retrieved, or citing nothing, are flagged in the UI and the log.
+- **Tamper-evident audit log.** One JSONL record per question with the trace id, git commit, model, temperature, prompt version, embedding model, index fingerprint, retrieved chunk ids and scores, cited pages, citation check, refusal flag, latency and errors. Questions are redacted (numbers, emails, phone numbers masked) and answers are stored only as a SHA-256 hash. Records are hash-chained, so `python audit.py verify` detects any edit, deletion or reordering. Logging fails closed: no record, no answer. Details and limits in [docs/AUDIT_LOG.md](docs/AUDIT_LOG.md).
 
 See [RISK_ASSESSMENT.md](RISK_ASSESSMENT.md) for the risks, current controls and remaining gaps.
 
 ## Known limitations
 
-- **Not yet evaluated.** There is no test set yet, so accuracy, citation correctness and refusal rate are unmeasured.
+- **Small evaluation set.** 20 questions, scored by matching key facts as text. Good enough to compare versions, too small for precise accuracy claims; see [eval/README.md](eval/README.md#limits).
 - **Guardrails are prompt-based.** The refusal and no-advice rules depend on the model following instructions. A 3B model can still hallucinate, miscite a page or answer from general knowledge.
-- **Citations aren't checked.** The app doesn't verify that a cited page was among the retrieved passages.
+- **The citation check is page-level.** It confirms a cited page was retrieved, not that the page supports the sentence (that needs a faithfulness check, planned with the eval set).
 - **Tables and layout are lost.** `pypdf` flattens tables and multi-column text, so questions about tabular figures may retrieve garbled text.
 - **Dense retrieval only.** Exact terms (dates, defined terms, clause names) can be missed by similarity search.
 - **The index doesn't notice a changed PDF.** If you replace the PDF, click **Rebuild index** or delete `index/`.
-- **No audit log yet.** Questions and answers are kept only for the browser session.
+- **The audit log is tamper-evident, not tamper-proof.** Someone with write access could rewrite the whole file, or cut records off the end, unless the latest hash is anchored elsewhere. Redaction is regex-based and won't catch names.
 - **Single document, single user.** No authentication; intended to run on localhost.
-- **Page numbers are PDF page numbers**, which differ from the numbers printed on the PDS pages.
+- **Citations use the page's position in the PDF file**, which is 2 more than the number printed on the PDS page (and shown by most PDF viewers): `[p. 10]` is printed page 8. Planned fix: cite the printed page labels.
 
 ## Roadmap
 
-1. **Evaluation set:** 15 to 20 questions with expected answers and pages, including unanswerable ones, scored for correctness, citation accuracy and refusal.
-2. **Audit log:** append-only JSONL record of each question, retrieved chunk ids, model, prompt version and answer.
+1. ~~**Evaluation set:** 15 to 20 questions with expected answers and pages, including unanswerable ones, scored for correctness, citation accuracy and refusal.~~ Done in v0.3-eval (`eval.py`, `eval/questions.jsonl`).
+2. ~~**Audit log:** append-only JSONL record of each question.~~ Done in v0.2-audit (hash-chained, with verify).
 3. **Retrieval experiments:** chunk size, overlap and top-k, compared against this baseline on the eval set.
 4. **Hybrid search:** BM25 keyword search combined with embeddings.
 5. **Reranker:** a cross-encoder to reorder retrieved passages.
 6. **Table-aware parsing** of the PDF.
-7. **Citation check:** flag answers that cite pages that weren't retrieved.
+7. ~~**Citation check:** flag answers that cite pages that weren't retrieved.~~ Done in v0.2-audit. Next: sentence-level faithfulness.
 
 ## Project layout
 
@@ -135,9 +173,15 @@ See [RISK_ASSESSMENT.md](RISK_ASSESSMENT.md) for the risks, current controls and
 pds-rag/
 ├── rag.py              # pipeline: load, chunk, embed, retrieve, answer
 ├── app.py              # Streamlit chat UI
+├── audit.py            # hash-chained JSONL audit log + verify CLI
+├── eval.py             # scores the pipeline on the evaluation set
+├── sweep.py            # one-change-at-a-time parameter sweep over eval.py
+├── eval/               # questions.jsonl, sweep.json, checking guide, results/
+├── tests/              # unit tests (fake model, no Ollama needed)
+├── logs/audit.jsonl    # created on first question (git-ignored)
 ├── requirements.txt
 ├── data/README.md      # where to download the PDS (PDF not committed)
-├── docs/               # screenshot
+├── docs/               # screenshot, AUDIT_LOG.md
 ├── RISK_ASSESSMENT.md
 └── LICENSE
 ```

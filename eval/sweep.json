@@ -1,0 +1,33 @@
+{
+  "_about": "Settings for sweep.py. Each run changes ONE setting from the baseline. Edit the lists freely; remove a list (or empty it) to skip that setting.",
+  "name": "sweep1",
+
+  "baseline": {
+    "k": 4,
+    "chunk_size": 800,
+    "chunk_overlap": 120,
+    "embedding_model": "nomic-embed-text",
+    "llm_model": "llama3.2"
+  },
+
+  "_retrieval_variations": "Stage 1, retrieval only (no LLM, seconds per run plus a one-off index build per chunking/embedding setting). Embedding models must be pulled first: ollama pull <name>. all-minilm reads at most 256 tokens (about 1000 characters), so it truncates large chunks.",
+  "retrieval_variations": {
+    "k": [2, 3, 6, 8],
+    "chunk_size": [400, 600, 1000, 1200],
+    "chunk_overlap": [0, 60, 200],
+    "embedding_model": ["mxbai-embed-large", "bge-m3", "all-minilm"]
+  },
+
+  "_selection": "Stage 2 runs the full LLM evaluation on the baseline plus the best full_top_n retrieval settings (ranked by hit rate, then MRR, then less context). Settings that feed the LLM more than max_context_chars on average are not picked: more context almost always raises hit rate, but costs time and can overflow Ollama's default context window.",
+  "selection": {
+    "full_top_n": 2,
+    "max_context_chars": 5000
+  },
+
+  "_llm_variations": "Stage 3: the best stage 2 setting with each of these LLMs. Each full run takes 40 to 60 minutes on an Intel Mac. Pull first: ollama pull <name>.",
+  "llm_variations": ["llama3.2:1b", "qwen2.5:3b"],
+
+  "_reuse_existing_runs": "true: a full run is skipped when eval/results already has one with the same settings and questions (so your earlier k=4 and k=6 runs count). Use --fresh to rerun anyway.",
+  "reuse_existing_runs": true,
+  "verified_only": false
+}

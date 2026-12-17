@@ -5,6 +5,7 @@ Run with:  streamlit run app.py
 
 import streamlit as st
 
+import audit
 import rag
 
 st.set_page_config(page_title="PDS Question Answering", page_icon="📄", layout="wide")
@@ -38,6 +39,17 @@ with st.sidebar:
         load_store.clear()
         rag.get_vector_store(rebuild=True)
         st.success("Index rebuilt.")
+    st.header("Audit log")
+    st.caption(f"Every question is logged to `{audit.LOG_PATH.relative_to(rag.BASE_DIR)}`.")
+    if st.button("Verify audit log"):
+        check = audit.verify_log()
+        if check.ok:
+            st.success(f"Chain intact: {check.records} records.")
+            st.code(check.head, language=None)
+        else:
+            st.error(f"Chain broken: {len(check.problems)} problem(s).")
+            for p in check.problems:
+                st.markdown(f"- {p}")
     st.markdown("**Try asking**")
     st.markdown(
         "- What is the interest rate on the Notes?\n"
@@ -54,9 +66,18 @@ for item in st.session_state.history:
         st.write(item.question)
     with st.chat_message("assistant"):
         st.write(item.answer)
+        if item.citation_check == "fail":
+            st.warning(
+                f"Cites page(s) {item.cited_pages} but only pages "
+                f"{sorted({s.page for s in item.sources})} were retrieved. Check carefully.",
+                icon="⚠️",
+            )
+        elif item.citation_check == "missing":
+            st.warning("This answer has no page citations.", icon="⚠️")
+        st.caption(f"Trace `{item.trace_id}` · {item.latency_ms} ms · citations: {item.citation_check}")
         with st.expander(f"Sources ({len(item.sources)} passages)"):
             for s in item.sources:
-                st.markdown(f"**Page {s.page}** · `{s.chunk_id}`")
+                st.markdown(f"**Page {s.page}** · `{s.chunk_id}` · score {s.score}")
                 st.text(s.text)
 
 question = st.chat_input("Ask a question about the document")
@@ -64,6 +85,12 @@ if question:
     with st.spinner("Searching the document and writing an answer..."):
         try:
             result = rag.ask(question, load_store(), llm=load_llm(), k=k)
+        except audit.AuditLogError as exc:  # fail closed: no record, no answer
+            st.error(
+                f"The audit log could not be written, so no answer is shown: {exc}\n\n"
+                "Run `python audit.py verify` to find the problem."
+            )
+            st.stop()
         except Exception as exc:  # most often: Ollama is not running
             st.error(
                 f"Could not get an answer: {exc}\n\n"

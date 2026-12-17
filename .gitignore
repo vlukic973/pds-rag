@@ -10,6 +10,7 @@ index/
 logs/
 *.log
 *.jsonl
+!eval/questions.jsonl
 
 # Source document: download it yourself (see data/README.md)
 *.pdf

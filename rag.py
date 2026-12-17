@@ -3,13 +3,20 @@
 Everything runs locally: Ollama serves both the embedding model
 (nomic-embed-text) and the answering model (Llama 3.2), and the vector index
 is saved to disk as JSON. Every answer comes back with the PDF pages it was
-based on, so a reader can check it against the source.
+based on, so a reader can check it against the source, and every question
+leaves a record in the hash-chained audit log (see audit.py).
 """
 
 from __future__ import annotations
 
 import hashlib
+import re
+import subprocess
+import time
+import uuid
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -17,6 +24,8 @@ from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+import audit
 
 # ---------------------------------------------------------------------------
 # Settings (change these in one place)
@@ -30,7 +39,10 @@ LLM_MODEL = "llama3.2"
 CHUNK_SIZE = 800
 CHUNK_OVERLAP = 120
 TOP_K = 4
+TEMPERATURE = 0
 PROMPT_VERSION = "v1"
+
+AUDIT_LOG = audit.AuditLog()  # logs/audit.jsonl
 
 NO_ANSWER = "I don't know. The document does not cover this."
 
@@ -58,6 +70,7 @@ class Source:
     page: int  # 1-based page number of the PDF file
     chunk_id: str
     text: str
+    score: float | None = None  # cosine similarity to the question (higher = closer)
 
 
 @dataclass
@@ -67,6 +80,11 @@ class Answer:
     sources: list[Source] = field(default_factory=list)
     model: str = LLM_MODEL
     prompt_version: str = PROMPT_VERSION
+    trace_id: str = ""
+    cited_pages: list[int] = field(default_factory=list)
+    citation_check: str = ""  # pass | fail | missing | not_applicable
+    refused: bool = False
+    latency_ms: int = 0
 
 
 # ---------------------------------------------------------------------------
@@ -124,10 +142,15 @@ def get_vector_store(rebuild: bool = False) -> InMemoryVectorStore:
 # Question answering
 # ---------------------------------------------------------------------------
 def retrieve(store: InMemoryVectorStore, question: str, k: int = TOP_K) -> list[Source]:
-    docs = store.similarity_search(question, k=k)
+    hits = store.similarity_search_with_score(question, k=k)
     return [
-        Source(page=d.metadata["page"], chunk_id=d.metadata["chunk_id"], text=d.page_content)
-        for d in docs
+        Source(
+            page=d.metadata["page"],
+            chunk_id=d.metadata["chunk_id"],
+            text=d.page_content,
+            score=round(float(score), 4),
+        )
+        for d, score in hits
     ]
 
 
@@ -137,22 +160,169 @@ def format_context(sources: list[Source]) -> str:
     )
 
 
-def get_llm(model: str = LLM_MODEL):
+def get_llm(model: str | None = None):
     from langchain_ollama import OllamaLLM
 
-    return OllamaLLM(model=model, temperature=0)
+    # Read the setting at call time, so a sweep can change LLM_MODEL.
+    return OllamaLLM(model=model or LLM_MODEL, temperature=TEMPERATURE)
 
 
-def ask(question: str, store: InMemoryVectorStore, llm=None, k: int = TOP_K) -> Answer:
-    """Retrieve relevant passages and generate a cited answer."""
-    llm = llm or get_llm()
-    sources = retrieve(store, question, k)
-    messages = PROMPT.format_messages(
-        context=format_context(sources), question=question, no_answer=NO_ANSWER
+# ---------------------------------------------------------------------------
+# Checks on the answer
+# ---------------------------------------------------------------------------
+# Matches [p. 12], [p.12], [pp. 3, 5], [p. 4-6]
+_CITATION = re.compile(r"\[\s*pp?\.\s*([\d\s,\u2013-]+)\]")
+
+
+def cited_pages(text: str) -> list[int]:
+    """Every page number the answer cites, sorted, ranges expanded."""
+    pages: set[int] = set()
+    for group in _CITATION.findall(text):
+        for part in group.split(","):
+            bounds = [int(n) for n in re.split(r"[\u2013-]", part) if n.strip().isdigit()]
+            if len(bounds) == 2 and bounds[0] <= bounds[1] <= bounds[0] + 20:
+                pages.update(range(bounds[0], bounds[1] + 1))
+            else:
+                pages.update(bounds)
+    return sorted(pages)
+
+
+def is_refusal(text: str) -> bool:
+    return text.strip().replace("\u2019", "'").startswith("I don't know")
+
+
+def check_citations(cited: list[int], sources: list[Source], refused: bool) -> str:
+    """Are the cited pages among the pages that were actually retrieved?
+
+    pass            every cited page was retrieved
+    fail            at least one cited page was not retrieved (possible hallucination)
+    missing         an answer with no citations at all
+    not_applicable  the model refused, so there is nothing to cite
+    """
+    if refused:
+        return "not_applicable"
+    if not cited:
+        return "missing"
+    retrieved = {s.page for s in sources}
+    return "pass" if set(cited) <= retrieved else "fail"
+
+
+# ---------------------------------------------------------------------------
+# Version information for the audit log
+# ---------------------------------------------------------------------------
+@lru_cache(maxsize=1)
+def app_version() -> str:
+    """The git commit of this code, with "-dirty" if there are uncommitted changes."""
+    def run(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=BASE_DIR, capture_output=True, text=True, timeout=5, check=True
+        ).stdout.strip()
+
+    try:
+        commit = run("rev-parse", "--short", "HEAD")
+        dirty = run("status", "--porcelain", "--untracked-files=no")
+        return commit + ("-dirty" if dirty else "")
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+_fingerprint_cache: dict[tuple, str] = {}
+
+
+def index_fingerprint(path: Path | None = None) -> str:
+    """SHA-256 of the saved index file: changes whenever the index is rebuilt differently."""
+    path = path or INDEX_PATH  # read at call time, so a sweep can point at another index
+    if not path.exists():
+        return "none"
+    stat = path.stat()
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    if key not in _fingerprint_cache:
+        _fingerprint_cache[key] = file_sha256(path)
+    return _fingerprint_cache[key]
+
+
+# ---------------------------------------------------------------------------
+# Question answering
+# ---------------------------------------------------------------------------
+def _audit_record(trace_id: str, question: str, k: int, started: float, **result) -> dict:
+    """The fields logged for one question. Actions and settings only."""
+    return {
+        "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+        "trace_id": trace_id,
+        "event": "question_answered" if result.get("error") is None else "question_failed",
+        "app_version": app_version(),
+        "llm_model": LLM_MODEL,
+        "temperature": TEMPERATURE,
+        "prompt_version": PROMPT_VERSION,
+        "embedding_model": EMBEDDING_MODEL,
+        "chunking": f"{CHUNK_SIZE}/{CHUNK_OVERLAP}",
+        "index_fingerprint": index_fingerprint(),
+        "k": k,
+        "question_redacted": audit.redact(question),
+        "question_chars": len(question),
+        "retrieved": [
+            {"chunk_id": s.chunk_id, "page": s.page, "score": s.score}
+            for s in result.get("sources", [])
+        ],
+        "answer_sha256": audit.sha256_text(result["answer"]) if result.get("answer") else None,
+        "answer_chars": len(result.get("answer") or ""),
+        "cited_pages": result.get("cited_pages", []),
+        "citation_check": result.get("citation_check"),
+        "refused": result.get("refused"),
+        "latency_ms": round((time.perf_counter() - started) * 1000),
+        "error": result.get("error"),
+    }
+
+
+def ask(
+    question: str,
+    store: InMemoryVectorStore,
+    llm=None,
+    k: int = TOP_K,
+    audit_log: audit.AuditLog | None = None,
+) -> Answer:
+    """Retrieve relevant passages, generate a cited answer, and log it.
+
+    Fails closed: if the audit record can't be written, AuditLogError is raised
+    and no answer is returned.
+    """
+    audit_log = audit_log or AUDIT_LOG
+    trace_id = uuid.uuid4().hex
+    started = time.perf_counter()
+    sources: list[Source] = []
+    try:
+        llm = llm or get_llm()
+        sources = retrieve(store, question, k)
+        messages = PROMPT.format_messages(
+            context=format_context(sources), question=question, no_answer=NO_ANSWER
+        )
+        text = llm.invoke(messages)
+        text = getattr(text, "content", text).strip()  # chat models return a message
+    except Exception as exc:
+        # Log the failure (redacted, short), then let the caller see the error.
+        error = audit.redact(f"{type(exc).__name__}: {exc}")[:300]
+        audit_log.append(_audit_record(trace_id, question, k, started, sources=sources, error=error))
+        raise
+
+    refused = is_refusal(text)
+    cited = cited_pages(text)
+    answer = Answer(
+        question=question,
+        answer=text,
+        sources=sources,
+        trace_id=trace_id,
+        cited_pages=cited,
+        citation_check=check_citations(cited, sources, refused),
+        refused=refused,
     )
-    text = llm.invoke(messages)
-    text = getattr(text, "content", text).strip()  # chat models return a message
-    return Answer(question=question, answer=text, sources=sources)
+    record = _audit_record(
+        trace_id, question, k, started,
+        sources=sources, answer=text, cited_pages=cited,
+        citation_check=answer.citation_check, refused=refused,
+    )
+    answer.latency_ms = record["latency_ms"]
+    audit_log.append(record)
+    return answer
 
 
 if __name__ == "__main__":
@@ -162,4 +332,6 @@ if __name__ == "__main__":
     result = ask(q, get_vector_store())
     print(f"Q: {result.question}\n\nA: {result.answer}\n\nSources:")
     for s in result.sources:
-        print(f"  page {s.page} ({s.chunk_id})")
+        print(f"  page {s.page} ({s.chunk_id}, score {s.score})")
+    print(f"\nCitation check: {result.citation_check}  ·  refused: {result.refused}")
+    print(f"Audit trace id: {result.trace_id}  ({AUDIT_LOG.path})")

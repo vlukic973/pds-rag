@@ -1,0 +1,635 @@
+{
+  "run_id": "20261217T011305Z_sweep-sweep1-R-chunk600",
+  "settings": {
+    "app_version": "6b7d9b6-dirty",
+    "llm_model": null,
+    "temperature": 0,
+    "prompt_version": "v1",
+    "embedding_model": "nomic-embed-text",
+    "chunking": "600/120",
+    "index_fingerprint": "c86c3c182c95ae764de8207ed0892a002e1b5ede6896dd75a2c8695207b627ac",
+    "k": 4,
+    "mode": "retrieval_only",
+    "chunk_size": 600,
+    "chunk_overlap": 120,
+    "index_file": "index/sweep/nomic-embed-text__600_120.json",
+    "pdf_sha256": "a7461aaa6df163ddd1cce1a5d8063cfa0b1c0a4afb5baac0449bf8323053522c",
+    "model_digests": {
+      "nomic-embed-text": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+    }
+  },
+  "sweep": {
+    "name": "sweep1",
+    "stage": "retrieval",
+    "change": "chunk_size=600",
+    "config": {
+      "k": 4,
+      "chunk_size": 600,
+      "chunk_overlap": 120,
+      "embedding_model": "nomic-embed-text",
+      "llm_model": "llama3.2"
+    },
+    "baseline": {
+      "k": 4,
+      "chunk_size": 800,
+      "chunk_overlap": 120,
+      "embedding_model": "nomic-embed-text",
+      "llm_model": "llama3.2"
+    }
+  },
+  "questions_file": "eval/questions.jsonl",
+  "questions_sha256": "9e4971a79b9e16ca87e24a6959293ba7211a72155ba22eb925c223f335b1a134",
+  "summary": {
+    "questions": 20,
+    "verified": 20,
+    "errors": 0,
+    "retrieval_hit_rate": {
+      "n": 16,
+      "correct": 11,
+      "rate": 0.688
+    },
+    "retrieval_mrr": 0.656,
+    "seconds": 10.5,
+    "avg_context_chars": 1986
+  },
+  "results": [
+    {
+      "id": "q01",
+      "question": "What is the minimum amount I can apply for?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        10,
+        48,
+        51
+      ],
+      "retrieved_pages": [
+        10,
+        48,
+        51,
+        9
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q02",
+      "question": "When do the Notes mature?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        8,
+        9,
+        18
+      ],
+      "retrieved_pages": [
+        18,
+        5,
+        40,
+        28
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q03",
+      "question": "What is the First Optional Redemption Date?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        8,
+        9
+      ],
+      "retrieved_pages": [
+        40,
+        46,
+        50,
+        47
+      ],
+      "hit_rank": null,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q04",
+      "question": "How often is interest paid, and on which dates?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        8,
+        10
+      ],
+      "retrieved_pages": [
+        10,
+        10,
+        18,
+        10
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q05",
+      "question": "How large is the offer?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        9
+      ],
+      "retrieved_pages": [
+        35,
+        9,
+        42,
+        33
+      ],
+      "hit_rank": 2,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q06",
+      "question": "What credit rating have the Notes been given, and by whom?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        6
+      ],
+      "retrieved_pages": [
+        6,
+        29,
+        28,
+        6
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q07",
+      "question": "How is the interest rate set for the period before the First Optional Redemption Date?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        9
+      ],
+      "retrieved_pages": [
+        9,
+        29,
+        18,
+        4
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q08",
+      "question": "What early bird interest rate is paid on application money?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        10
+      ],
+      "retrieved_pages": [
+        10,
+        9,
+        10,
+        10
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q09",
+      "question": "Who is the Registrar for the Notes?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        11,
+        32,
+        36,
+        37
+      ],
+      "retrieved_pages": [
+        40,
+        5,
+        39,
+        19
+      ],
+      "hit_rank": null,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q10",
+      "question": "What NZX ticker code has been reserved for the Notes?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        11
+      ],
+      "retrieved_pages": [
+        11,
+        11,
+        47,
+        13
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q11",
+      "question": "What is a Non-Viability Trigger Event?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        3,
+        4,
+        12,
+        18
+      ],
+      "retrieved_pages": [
+        40,
+        47,
+        43,
+        5
+      ],
+      "hit_rank": null,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q12",
+      "question": "What happens if the Notes are not Converted into Westpac Shares when required?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        3,
+        5,
+        12,
+        29
+      ],
+      "retrieved_pages": [
+        5,
+        5,
+        5,
+        12
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q13",
+      "question": "What percentage of the Issue Date VWAP is the Maximum Conversion Number based on?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        20,
+        41
+      ],
+      "retrieved_pages": [
+        20,
+        19,
+        5,
+        22
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q14",
+      "question": "How late does a payment have to be before it is an Event of Default?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        23
+      ],
+      "retrieved_pages": [
+        18,
+        30,
+        9,
+        30
+      ],
+      "hit_rank": null,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q15",
+      "question": "Are the Notes guaranteed or covered by deposit protection?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        5
+      ],
+      "retrieved_pages": [
+        5,
+        5,
+        24,
+        14
+      ],
+      "hit_rank": 1,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q16",
+      "question": "When does the offer open and close?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        8,
+        11
+      ],
+      "retrieved_pages": [
+        33,
+        49,
+        35,
+        5
+      ],
+      "hit_rank": null,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "u01",
+      "question": "What was the final Margin set after the Bookbuild?",
+      "answerable": false,
+      "verified": true,
+      "expected_pages": [
+        4,
+        9
+      ],
+      "retrieved_pages": [
+        5,
+        9,
+        46,
+        50
+      ],
+      "hit_rank": 2,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "u02",
+      "question": "Who is the CEO of Westpac?",
+      "answerable": false,
+      "verified": true,
+      "expected_pages": [],
+      "retrieved_pages": [
+        5,
+        39,
+        40,
+        19
+      ],
+      "hit_rank": null,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "u03",
+      "question": "What is Westpac's current share price?",
+      "answerable": false,
+      "verified": true,
+      "expected_pages": [],
+      "retrieved_pages": [
+        3,
+        21,
+        27,
+        47
+      ],
+      "hit_rank": null,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "u04",
+      "question": "What interest rate do Westpac term deposits pay?",
+      "answerable": false,
+      "verified": true,
+      "expected_pages": [],
+      "retrieved_pages": [
+        9,
+        5,
+        29,
+        4
+      ],
+      "hit_rank": null,
+      "answer": null,
+      "refused": null,
+      "cited_pages": [],
+      "citation_check": null,
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": null,
+      "cites_expected_page": null,
+      "trace_id": null,
+      "latency_ms": null,
+      "error": null,
+      "forbidden_matched": []
+    }
+  ]
+}

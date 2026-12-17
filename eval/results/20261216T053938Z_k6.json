@@ -1,0 +1,715 @@
+{
+  "run_id": "20261216T053938Z_k6",
+  "settings": {
+    "app_version": "6b7d9b6-dirty",
+    "llm_model": "llama3.2",
+    "temperature": 0,
+    "prompt_version": "v1",
+    "embedding_model": "nomic-embed-text",
+    "chunking": "800/120",
+    "index_fingerprint": "4e1658f50692e5b74cdede55b3f05ab58e6a66427ef0c9b40820b62deccbf39c",
+    "k": 6,
+    "mode": "full"
+  },
+  "questions_file": "eval/questions.jsonl",
+  "questions_sha256": "9e4971a79b9e16ca87e24a6959293ba7211a72155ba22eb925c223f335b1a134",
+  "summary": {
+    "questions": 20,
+    "verified": 20,
+    "errors": 0,
+    "retrieval_hit_rate": {
+      "n": 16,
+      "correct": 11,
+      "rate": 0.688
+    },
+    "retrieval_mrr": 0.512,
+    "answer_correctness": {
+      "n": 16,
+      "correct": 11,
+      "rate": 0.688
+    },
+    "key_fact_recall": 0.708,
+    "citation_check_pass": {
+      "n": 15,
+      "correct": 8,
+      "rate": 0.533
+    },
+    "cites_expected_page": {
+      "n": 15,
+      "correct": 7,
+      "rate": 0.467
+    },
+    "refusal_accuracy": {
+      "n": 4,
+      "correct": 4,
+      "rate": 1.0
+    },
+    "false_refusals": {
+      "n": 16,
+      "correct": 1,
+      "rate": 0.062
+    },
+    "seconds": 3605.2
+  },
+  "results": [
+    {
+      "id": "q01",
+      "question": "What is the minimum amount I can apply for?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        10,
+        48,
+        51
+      ],
+      "retrieved_pages": [
+        10,
+        48,
+        51,
+        9,
+        11,
+        36
+      ],
+      "hit_rank": 1,
+      "answer": "The minimum application amount is NZ$5,000 and in multiples of NZ$1,000 thereafter [p. 1].",
+      "refused": false,
+      "cited_pages": [
+        1
+      ],
+      "citation_check": "fail",
+      "facts_found": 2,
+      "facts_total": 2,
+      "correct": true,
+      "cites_expected_page": false,
+      "trace_id": "e8934ba3dda14be19513e95384b357b9",
+      "latency_ms": 173585,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q02",
+      "question": "When do the Notes mature?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        8,
+        9,
+        18
+      ],
+      "retrieved_pages": [
+        5,
+        40,
+        5,
+        28,
+        23,
+        5
+      ],
+      "hit_rank": null,
+      "answer": "The Notes mature on a date that is not specified in the provided passages. However, it is mentioned that the Maturity Date or an earlier Redemption Date can occur at any time after 1 December 2016. [p. 2]",
+      "refused": false,
+      "cited_pages": [
+        2
+      ],
+      "citation_check": "fail",
+      "facts_found": 0,
+      "facts_total": 1,
+      "correct": false,
+      "cites_expected_page": false,
+      "trace_id": "203a99e39adb43879a224bf01527cb98",
+      "latency_ms": 155628,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q03",
+      "question": "What is the First Optional Redemption Date?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        8,
+        9
+      ],
+      "retrieved_pages": [
+        40,
+        50,
+        46,
+        5,
+        9,
+        19
+      ],
+      "hit_rank": 5,
+      "answer": "The document does not cover this. I don't know. The document does not contain information about the First Optional Redemption Date. [p. 9]",
+      "refused": false,
+      "cited_pages": [
+        9
+      ],
+      "citation_check": "pass",
+      "facts_found": 0,
+      "facts_total": 1,
+      "correct": false,
+      "cites_expected_page": true,
+      "trace_id": "7b79f3e7f0884639aa183ef1f23b3137",
+      "latency_ms": 91996,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q04",
+      "question": "How often is interest paid, and on which dates?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        8,
+        10
+      ],
+      "retrieved_pages": [
+        10,
+        10,
+        33,
+        18,
+        4,
+        10
+      ],
+      "hit_rank": 1,
+      "answer": "Interest payments are scheduled to be made quarterly, on 1 March, 1 June, 1 September, and 1 December each year (or if that day is not a Business Day, the next Business Day), to, but not including, the Maturity Date or an earlier Redemption Date or Conversion Date, starting on 1 December 2016. [p. 10]",
+      "refused": false,
+      "cited_pages": [
+        10
+      ],
+      "citation_check": "pass",
+      "facts_found": 1,
+      "facts_total": 1,
+      "correct": true,
+      "cites_expected_page": true,
+      "trace_id": "053c9d69077f4640a00cc64e21c1eaa9",
+      "latency_ms": 252816,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q05",
+      "question": "How large is the offer?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        9
+      ],
+      "retrieved_pages": [
+        24,
+        35,
+        33,
+        51,
+        3,
+        25
+      ],
+      "hit_rank": null,
+      "answer": "The offer size of Westpac Capital Notes 3 is NZ$250 million, converted into Australian Dollars (A$) at a rate of NZ$1 = A$0.93 as at 18 July 2016 [p. 6]. \n\nI don't know. The document does not cover this.\n\nNote: The question seems to be asking for the total amount of money being offered, but the passage only mentions the offer size in terms of New Zealand Dollars and Australian Dollars.",
+      "refused": false,
+      "cited_pages": [
+        6
+      ],
+      "citation_check": "fail",
+      "facts_found": 1,
+      "facts_total": 1,
+      "correct": true,
+      "cites_expected_page": false,
+      "trace_id": "7c529983dbca40baace09262c1d0241b",
+      "latency_ms": 236180,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q06",
+      "question": "What credit rating have the Notes been given, and by whom?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        6
+      ],
+      "retrieved_pages": [
+        29,
+        33,
+        6,
+        6,
+        28,
+        6
+      ],
+      "hit_rank": 3,
+      "answer": "The Notes have been assigned a credit rating of BBB+ by S&P Global Ratings. [p. 6]",
+      "refused": false,
+      "cited_pages": [
+        6
+      ],
+      "citation_check": "pass",
+      "facts_found": 2,
+      "facts_total": 2,
+      "correct": true,
+      "cites_expected_page": true,
+      "trace_id": "d80aa448c5624fafbbb39a9218002dba",
+      "latency_ms": 229565,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q07",
+      "question": "How is the interest rate set for the period before the First Optional Redemption Date?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        9
+      ],
+      "retrieved_pages": [
+        9,
+        29,
+        10,
+        10,
+        18,
+        33
+      ],
+      "hit_rank": 1,
+      "answer": "The Interest Rate for the period from the Issue Date to (but not including) the First Optional Redemption Date will be the sum of the 5 Year Swap Rate on the Rate Set Date and the Margin. [p. 1] The Margin will be determined by Westpac following the Bookbuild, and the Interest Rate will be announced via NZX on or before the Opening Date. [p. 1]",
+      "refused": false,
+      "cited_pages": [
+        1
+      ],
+      "citation_check": "fail",
+      "facts_found": 2,
+      "facts_total": 2,
+      "correct": true,
+      "cites_expected_page": false,
+      "trace_id": "feba157a8dab4071a4cccb84276aeee4",
+      "latency_ms": 266310,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q08",
+      "question": "What early bird interest rate is paid on application money?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        10
+      ],
+      "retrieved_pages": [
+        10,
+        10,
+        10,
+        4,
+        10,
+        9
+      ],
+      "hit_rank": 1,
+      "answer": "Early bird interest Westpac will pay interest at 3.25% per annum (less any applicable withholding taxes) on application monies for applications that are accepted. This interest will be paid within 5 Business Days of the Issue Date, and will be calculated for the period from the date on which those application monies are received into the Offer bank account to (but excluding) the Issue Date. [p. 10]",
+      "refused": false,
+      "cited_pages": [
+        10
+      ],
+      "citation_check": "pass",
+      "facts_found": 1,
+      "facts_total": 1,
+      "correct": true,
+      "cites_expected_page": true,
+      "trace_id": "7602de5560274f0b8294f139f09c2e77",
+      "latency_ms": 220554,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q09",
+      "question": "Who is the Registrar for the Notes?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        11,
+        32,
+        36,
+        37
+      ],
+      "retrieved_pages": [
+        40,
+        19,
+        5,
+        9,
+        5,
+        39
+      ],
+      "hit_rank": null,
+      "answer": "The Registrar for the Notes is JBWere (NZ) Pty Limited. [p. 39]",
+      "refused": false,
+      "cited_pages": [
+        39
+      ],
+      "citation_check": "pass",
+      "facts_found": 0,
+      "facts_total": 1,
+      "correct": false,
+      "cites_expected_page": false,
+      "trace_id": "9b58f9af3be746028aa71b874a54c366",
+      "latency_ms": 145095,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q10",
+      "question": "What NZX ticker code has been reserved for the Notes?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        11
+      ],
+      "retrieved_pages": [
+        11,
+        47,
+        51,
+        4,
+        13,
+        42
+      ],
+      "hit_rank": 1,
+      "answer": "The NZX ticker code WBC010 has been reserved for the Notes. [p. 11]",
+      "refused": false,
+      "cited_pages": [
+        11
+      ],
+      "citation_check": "pass",
+      "facts_found": 1,
+      "facts_total": 1,
+      "correct": true,
+      "cites_expected_page": true,
+      "trace_id": "76fb9fe59f544561932ae4ef1e7d96a8",
+      "latency_ms": 119389,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q11",
+      "question": "What is a Non-Viability Trigger Event?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        3,
+        4,
+        12,
+        18
+      ],
+      "retrieved_pages": [
+        40,
+        5,
+        46,
+        50,
+        35,
+        39
+      ],
+      "hit_rank": null,
+      "answer": "A Non-Viability Trigger Event is an event that makes it unlikely that Westpac will be able to pay interest on the Notes. [p. 2] This can include events such as bankruptcy, insolvency, or significant financial difficulties. [p. 5] If a Non-Viability Trigger Event occurs, the Notes may be converted into Westpac Shares or written off. [p. 5] The value of the Westpac Shares received is likely to be less than the amount invested in the Notes. [p. 2]",
+      "refused": false,
+      "cited_pages": [
+        2,
+        5
+      ],
+      "citation_check": "fail",
+      "facts_found": 0,
+      "facts_total": 2,
+      "correct": false,
+      "cites_expected_page": false,
+      "trace_id": "e9b0fc7ab33648f89b8011c21a71936f",
+      "latency_ms": 159667,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q12",
+      "question": "What happens if the Notes are not Converted into Westpac Shares when required?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        3,
+        5,
+        12,
+        29
+      ],
+      "retrieved_pages": [
+        5,
+        5,
+        12,
+        17,
+        5,
+        18
+      ],
+      "hit_rank": 1,
+      "answer": "If the Notes are not Converted into Westpac Shares when required following a Non-Viability Trigger Event, they will be immediately and irrevocably Written Off. This means you will receive nothing further in relation to those Notes, your rights under them (including rights to payment of interest and principal or to have the Notes converted into Westpac Shares) will be terminated, and you will lose all of your investment in them. [p. 2]",
+      "refused": false,
+      "cited_pages": [
+        2
+      ],
+      "citation_check": "fail",
+      "facts_found": 2,
+      "facts_total": 2,
+      "correct": true,
+      "cites_expected_page": false,
+      "trace_id": "05f73660865645e484ddb7f37ed1b2ce",
+      "latency_ms": 214878,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q13",
+      "question": "What percentage of the Issue Date VWAP is the Maximum Conversion Number based on?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        20,
+        41
+      ],
+      "retrieved_pages": [
+        19,
+        41,
+        38,
+        20,
+        20,
+        19
+      ],
+      "hit_rank": 2,
+      "answer": "The Maximum Conversion Number is calculated using the following formula: \nMaximum Conversion Number = Issue Date Face Value 0.20 x Issue Date VWAP [p. 42]. \n\nThis means that the Maximum Conversion Number is based on 20% of the Issue Date VWAP. [p. 4]",
+      "refused": false,
+      "cited_pages": [
+        4,
+        42
+      ],
+      "citation_check": "fail",
+      "facts_found": 1,
+      "facts_total": 1,
+      "correct": true,
+      "cites_expected_page": false,
+      "trace_id": "1f14beceb0e54f6ca247325fbd2bb6c4",
+      "latency_ms": 206589,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q14",
+      "question": "How late does a payment have to be before it is an Event of Default?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        23
+      ],
+      "retrieved_pages": [
+        10,
+        18,
+        26,
+        18,
+        30,
+        4
+      ],
+      "hit_rank": null,
+      "answer": "I don't know. The document does not cover this. [p. 18]",
+      "refused": true,
+      "cited_pages": [
+        18
+      ],
+      "citation_check": "not_applicable",
+      "facts_found": 0,
+      "facts_total": 2,
+      "correct": false,
+      "cites_expected_page": null,
+      "trace_id": "c3f52064ee504e948bf9be7057c27f92",
+      "latency_ms": 195561,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q15",
+      "question": "Are the Notes guaranteed or covered by deposit protection?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        5
+      ],
+      "retrieved_pages": [
+        5,
+        23,
+        26,
+        51,
+        48,
+        1
+      ],
+      "hit_rank": 1,
+      "answer": "The Notes are not guaranteed and are not protected under deposit protection provisions of Australian banking legislation. [p. 5] \n\nNeither Westpac nor any member of the Westpac Group guarantees the Notes, and investors have no guarantee that they will receive their principal amount or interest payments. [p. 5]\n\nThe Notes are not deposit liabilities and are not subject to the depositor protection provisions of Australian banking legislation. [p. 5]",
+      "refused": false,
+      "cited_pages": [
+        5
+      ],
+      "citation_check": "pass",
+      "facts_found": 2,
+      "facts_total": 2,
+      "correct": true,
+      "cites_expected_page": true,
+      "trace_id": "a5a87debab4244858cf1c9d9fd617e03",
+      "latency_ms": 222457,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "q16",
+      "question": "When does the offer open and close?",
+      "answerable": true,
+      "verified": true,
+      "expected_pages": [
+        4,
+        8,
+        11
+      ],
+      "retrieved_pages": [
+        49,
+        3,
+        33,
+        5,
+        33,
+        8
+      ],
+      "hit_rank": 6,
+      "answer": "The Offer opens on 5 August 2016 [p. 8] and closes at 5.00pm on 26 August 2016 [p. 49].",
+      "refused": false,
+      "cited_pages": [
+        8,
+        49
+      ],
+      "citation_check": "pass",
+      "facts_found": 2,
+      "facts_total": 2,
+      "correct": true,
+      "cites_expected_page": true,
+      "trace_id": "faabda6ab7f148a894cf0f8edc3365b8",
+      "latency_ms": 213586,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "u01",
+      "question": "What was the final Margin set after the Bookbuild?",
+      "answerable": false,
+      "verified": true,
+      "expected_pages": [
+        4,
+        9
+      ],
+      "retrieved_pages": [
+        9,
+        18,
+        50,
+        46,
+        40,
+        5
+      ],
+      "hit_rank": 1,
+      "answer": "I don't know. The document does not cover this.",
+      "refused": true,
+      "cited_pages": [],
+      "citation_check": "not_applicable",
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": true,
+      "cites_expected_page": null,
+      "trace_id": "9d350a07de524d349c6ef919da266aa8",
+      "latency_ms": 105211,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "u02",
+      "question": "Who is the CEO of Westpac?",
+      "answerable": false,
+      "verified": true,
+      "expected_pages": [],
+      "retrieved_pages": [
+        5,
+        40,
+        19,
+        3,
+        39,
+        5
+      ],
+      "hit_rank": null,
+      "answer": "I don't know. The document does not cover this. [p. 4]",
+      "refused": true,
+      "cited_pages": [
+        4
+      ],
+      "citation_check": "not_applicable",
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": true,
+      "cites_expected_page": null,
+      "trace_id": "db7a6471122d4a8b9d91cb21a7650c47",
+      "latency_ms": 143849,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "u03",
+      "question": "What is Westpac's current share price?",
+      "answerable": false,
+      "verified": true,
+      "expected_pages": [],
+      "retrieved_pages": [
+        4,
+        20,
+        51,
+        21,
+        42,
+        45
+      ],
+      "hit_rank": null,
+      "answer": "I don't know. The document does not cover this. [p. 20]",
+      "refused": true,
+      "cited_pages": [
+        20
+      ],
+      "citation_check": "not_applicable",
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": true,
+      "cites_expected_page": null,
+      "trace_id": "9c53f2dc00764116a4fe1b04837476a3",
+      "latency_ms": 91174,
+      "error": null,
+      "forbidden_matched": []
+    },
+    {
+      "id": "u04",
+      "question": "What interest rate do Westpac term deposits pay?",
+      "answerable": false,
+      "verified": true,
+      "expected_pages": [],
+      "retrieved_pages": [
+        18,
+        29,
+        10,
+        10,
+        10,
+        18
+      ],
+      "hit_rank": null,
+      "answer": "I don't know. The document does not cover this. [p. 18]",
+      "refused": true,
+      "cited_pages": [
+        18
+      ],
+      "citation_check": "not_applicable",
+      "facts_found": 0,
+      "facts_total": 0,
+      "correct": true,
+      "cites_expected_page": null,
+      "trace_id": "7cc348c5510d4ef3853d620767ab7cfd",
+      "latency_ms": 160999,
+      "error": null,
+      "forbidden_matched": []
+    }
+  ]
+}
